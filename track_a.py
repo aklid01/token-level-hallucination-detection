@@ -1,22 +1,8 @@
 import os
 """
-Track A — Dynamic Uncertainty-Aware Attribution
+Dynamic Uncertainty-Aware Attribution
 CS F429: Natural Language Processing, BITS Pilani Dubai
 Midsem Assignment — Token-Level Hallucination Detection via Information-Theoretic Metrics
-
-Changes from original:
-  - Model: GPT-2
-  - MAX_LENGTH: 512 → 2048 (prevents context truncation killing P_ctx signal)
-  - Removed model_max_length=512 override that was capping tokenizer globally
-  - build_token_labels: add_special_tokens=False to align char offsets with _forward
-  - metric_semantic_entropy: embedding-cosine-similarity clustering (not modular arithmetic)
-  - selfcheck_score: now wired into extract_all_features; used as Baseline 2 in E1/E2
-  - COMPOSITE_STEPS: added SelfCheckGPT row; added "Full composite (all)" final row
-  - Information Gain negation is explicitly documented at every use site
-  - Added experiment_7_failure_modes (required for Exp 6–8 marks)
-  - experiment_8_sota_gap: includes SelfCheckGPT and Semantic Entropy SOTA rows
-  - demo_on_unseen_input: generates a real response instead of a canned string
-  - --no-selfcheck flag for quick iteration without slow generation passes
 """
 
 import argparse
@@ -178,15 +164,11 @@ def load_halueval_hf(n_samples: int = 200):
 def build_token_labels(sample: dict, tokenizer) -> np.ndarray:
     """
     Map character-level hallucination spans → per-token binary labels.
-
-    FIX: add_special_tokens=False so the offset_mapping covers exactly the
-    response characters without a leading <s> token shifting every index.
-    This must match how _forward tokenises the response portion.
     """
     enc = tokenizer(
         sample["response"],
         return_offsets_mapping=True,
-        add_special_tokens=False,   # FIXED — was missing, causing label shift
+        add_special_tokens=False,
     )
     offsets = enc["offset_mapping"]
     labels  = np.zeros(len(offsets), dtype=int)
@@ -342,17 +324,9 @@ def metric_semantic_entropy(
          L2-normalised embedding cosine similarity ≥ sim_threshold.
       3. Compute entropy over the probability mass per cluster.
 
-    FIX over original: the previous implementation used `i % n_clusters`
-    (modular arithmetic) which assigns tokens to clusters based on their
-    sorted rank, not their meaning — effectively random bucketing that adds
-    noise rather than semantic signal. This embedding-based version groups
-    synonyms and morphological variants together, giving a genuine semantic
-    uncertainty estimate.
-
     GPU optimisation: top-k indices and the full [T, k, k] pairwise cosine
     similarity matrix are computed in a single batched GPU call, then the
-    results are transferred to CPU once. The greedy clustering logic is
-    mathematically identical to the original — only the data path changes.
+    results are transferred to CPU once.
 
     Parameters
     ----------
@@ -457,10 +431,6 @@ def selfcheck_score(
     Note: This is a set-membership approximation. Full SelfCheckGPT uses
     NLI-based entailment checking; the set-membership version is a fast
     proxy suitable for this codebase.
-
-    FIX from original: (a) this function is now called from extract_all_features
-    and its output stored in collectors["selfcheck"]; (b) tokenization uses
-    add_special_tokens=False for alignment with build_token_labels.
     """
     model     = extractor.model
     tokenizer = extractor.tokenizer
@@ -1011,8 +981,7 @@ def experiment_6_by_generator(feats, labels, meta, train_feats, train_labels):
 # Experiment 7 — Failure mode analysis
 def experiment_7_failure_modes(feats, labels):
     """
-    Identifies and mechanistically explains ≥ 3 failure mode categories.
-    Required for Experiments 6–8 component (2 marks).
+    Identifies and mechanistically explains 4 failure mode categories.
     """
     print("\n=== Experiment 7 — Failure Mode Analysis ===")
 
@@ -1139,9 +1108,6 @@ def demo_on_unseen_input(
     """
     Accepts an evaluator-provided unseen passage + question, generates a
     response with the model, then prints per-token metric scores.
-
-    FIX: original code used a hardcoded canned response string. This version
-    generates a real response from the model so the demo is genuinely live.
     """
     print("\n=== LIVE DEMO — Unseen Evaluator Input ===")
     print(f"  Passage  : {passage[:120]}...")
