@@ -1,4 +1,4 @@
-# Track A — Dynamic Uncertainty-Aware Attribution for Hallucination Detection
+#Dynamic Uncertainty-Aware Attribution for Hallucination Detection
 
 A comprehensive NLP project for **token-level hallucination detection** using information-theoretic metrics and uncertainty-aware attribution. This work was developed for **CS F429: Natural Language Processing** (BITS Pilani Dubai) as a midsem assignment.
 
@@ -367,6 +367,6 @@ The script produces console output with:
 
 ---
 
-**Last Updated**: 2026  
+**Last Updated**: April 2026  
 **Python Version**: 3.8+  
 **Status**: Complete with all 8 experiments
