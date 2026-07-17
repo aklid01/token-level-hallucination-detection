@@ -44,6 +44,7 @@ def build_composite(train_feats, train_labels, test_feats, test_labels, use_self
         clf = make_main_clf()
         clf.fit(X_tr, y_tr)
         scores = clf.predict_proba(X_te)[:, 1]
-        results.append(eval_row(label, scores, y_te))
+        val_scores = clf.predict_proba(X_tr)[:, 1]
+        results.append(eval_row(label, scores, y_te, val_scores=val_scores, val_labels=y_tr))
 
     return results

@@ -32,16 +32,22 @@ def main():
                         help="Skip SelfCheckGPT generation (faster, for testing other metrics)")
     parser.add_argument("--no-cache",      action="store_true",
                         help="Force recomputation even if cache files exist")
+    parser.add_argument("--model",          type=str, default=MODEL_NAME,
+                        help="Base language model name or path (default: gpt2)")
     args = parser.parse_args()
 
     compute_sc = not args.no_selfcheck
-    extractor = ProbExtractor(MODEL_NAME)
+    extractor = ProbExtractor(args.model)
 
     suffix = ""
+    if args.model != MODEL_NAME:
+        model_tag = args.model.replace("/", "_")
+        suffix = f"_{model_tag}" + suffix
+
     if args.subset:
-        suffix = f"_sub{args.subset}"
+        suffix += f"_sub{args.subset}"
     elif args.train_subset:
-        suffix = f"_trsub{args.train_subset}"
+        suffix += f"_trsub{args.train_subset}"
     if not compute_sc:
         suffix += "_nosc"
 
@@ -127,7 +133,10 @@ def main():
         ("Confidence drop",        "conf_drop"),
         ("Semantic entropy",       "sem_ent"),
     ]:
-        e1_results[name] = eval_row(name, test_feats[key], test_labels)
+        e1_results[name] = eval_row(
+            name, test_feats[key], test_labels,
+            val_scores=train_feats[key], val_labels=train_labels
+        )
 
     e2_results   = build_composite(train_feats, train_labels, test_feats, test_labels, use_selfcheck=compute_sc)
     final_auroc  = e2_results[-1]["auroc"]

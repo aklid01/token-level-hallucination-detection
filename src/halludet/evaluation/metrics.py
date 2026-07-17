@@ -15,6 +15,26 @@ def f1_at_best_threshold(scores, labels):
         best  = max(best, f1_score(labels, preds, zero_division=0))
     return best
 
+def best_threshold(val_scores, val_labels):
+    val_scores = np.asarray(val_scores)
+    val_labels = np.asarray(val_labels)
+    finite = np.isfinite(val_scores)
+    vs, vl = val_scores[finite], val_labels[finite]
+    best_t, best_f1 = 0.0, -1.0
+    for pct in np.arange(10, 91, 5):
+        t     = np.percentile(vs, pct)
+        preds = (vs >= t).astype(int)
+        f1    = f1_score(vl, preds, zero_division=0)
+        if f1 > best_f1:
+            best_f1, best_t = f1, t
+    return best_t
+
+def f1_at_threshold(scores, labels, threshold):
+    scores = np.asarray(scores)
+    labels = np.asarray(labels)
+    preds  = (scores >= threshold).astype(int)
+    return f1_score(labels, preds, zero_division=0)
+
 def spearman_rho(scores, labels):
     rho, _ = spearmanr(scores, labels)
     return float(rho) if not np.isnan(rho) else 0.0
@@ -44,7 +64,7 @@ def bootstrap_ci(scores, labels, n_iter: int = 500, alpha: float = 0.05):
     hi = np.percentile(boot, 100 * (1 - alpha / 2))
     return lo, hi
 
-def eval_row(name, scores, labels, print_it: bool = True):
+def eval_row(name, scores, labels, val_scores=None, val_labels=None, print_it: bool = True):
     scores = np.array(scores)
     labels = np.array(labels)
     valid  = np.isfinite(scores)
@@ -56,7 +76,11 @@ def eval_row(name, scores, labels, print_it: bool = True):
         return None
 
     a       = auroc(cs, cl)
-    f1      = f1_at_best_threshold(cs, cl)
+    if val_scores is not None and val_labels is not None:
+        thr = best_threshold(val_scores, val_labels)
+        f1  = f1_at_threshold(cs, cl, thr)
+    else:
+        f1  = f1_at_best_threshold(cs, cl)
     rho     = spearman_rho(cs, cl)
     e       = ece(cs, cl)
     lo, hi  = bootstrap_ci(cs, cl)
