@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61.0.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "halludet"
+version = "0.1.0"
+description = "Token-level hallucination detection package"
+readme = "README.md"
+authors = [{ name = "NLP Course Cohort" }]
+requires-python = ">=3.8"
+dependencies = [
+    "numpy",
+    "matplotlib",
+    "torch",
+    "datasets",
+    "transformers",
+    "scikit-learn",
+    "scipy"
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest"
+]
+
+[project.scripts]
+halludet = "halludet.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

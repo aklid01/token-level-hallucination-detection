@@ -1,0 +1,10 @@
+mds/
+.venv/
+results/
+__pycache__/
+*.npz
+*.png
+.pytest_cache/
+*.egg-info/
+build/
+dist/
