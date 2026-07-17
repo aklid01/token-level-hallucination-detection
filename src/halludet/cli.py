@@ -15,6 +15,8 @@ from halludet.experiments import (
     experiment_8_sota_gap,
     demo_on_unseen_input,
 )
+from halludet.evaluation import eval_row
+from halludet.reporting import save_json
 
 def main():
     seed_everything(SEED)
@@ -130,6 +132,9 @@ def main():
     e2_results   = build_composite(train_feats, train_labels, test_feats, test_labels, use_selfcheck=compute_sc)
     final_auroc  = e2_results[-1]["auroc"]
     entropy_auroc = e1_results["Entropy (Baseline 1)"]["auroc"]
+
+    save_json("experiment1_individual.json", e1_results)
+    save_json("experiment2_composite.json", {r["name"]: r for r in e2_results if r is not None})
 
     experiment_3_temporal(test_feats, test_labels)
 

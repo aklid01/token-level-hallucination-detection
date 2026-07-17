@@ -10,9 +10,10 @@ class ProbExtractor:
         self.tokenizer = AutoTokenizer.from_pretrained(model_name)
         self.tokenizer.pad_token = self.tokenizer.eos_token
         self.tokenizer.model_max_length = MAX_LENGTH
+        dtype = torch.float16 if device == "cuda" else torch.float32
         self.model = AutoModelForCausalLM.from_pretrained(
             model_name,
-            torch_dtype=torch.float16,
+            torch_dtype=dtype,
             device_map="auto" if device == "cuda" else None,
             low_cpu_mem_usage=True,
         )
@@ -20,9 +21,9 @@ class ProbExtractor:
             self.model = self.model.to(device)
 
         with torch.no_grad():
-            emb = self.model.get_input_embeddings().weight.cpu().float()
-        norms = emb.norm(dim=1, keepdim=True).clamp(min=EPS)
-        self._token_emb_norm = (emb / norms).numpy()
+            emb = self.model.get_input_embeddings().weight.detach().cpu().float()
+            norms = emb.norm(dim=1, keepdim=True).clamp(min=EPS)
+            self._token_emb_norm = (emb / norms).numpy()
         self._token_emb_norm_gpu = torch.from_numpy(self._token_emb_norm).to(self.device)
 
     @torch.no_grad()

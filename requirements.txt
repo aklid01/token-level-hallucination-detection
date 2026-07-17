@@ -6,3 +6,5 @@ transformers
 scikit-learn
 scipy
 pytest
+accelerate
+

@@ -16,7 +16,8 @@ dependencies = [
     "datasets",
     "transformers",
     "scikit-learn",
-    "scipy"
+    "scipy",
+    "accelerate"
 ]
 
 [project.optional-dependencies]

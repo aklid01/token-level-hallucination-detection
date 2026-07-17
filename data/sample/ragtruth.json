@@ -1,0 +1,23 @@
+[
+  {
+    "passage": "Capital of France is Paris. Capital of Germany is Berlin.",
+    "question": "What is the capital of France?",
+    "response": "The capital of France is Paris.",
+    "labels": [],
+    "generator": "gpt-3.5-turbo"
+  },
+  {
+    "passage": "Google was founded in 1998 by Larry Page and Sergey Brin.",
+    "question": "When was Google founded?",
+    "response": "Google was founded in 1999.",
+    "labels": [{"start": 22, "end": 26, "type": "contradictory"}],
+    "generator": "llama-2"
+  },
+  {
+    "passage": "Python is a programming language created by Guido van Rossum.",
+    "question": "Who created Python?",
+    "response": "Python was created by Guido van Rossum in 1991.",
+    "labels": [{"start": 41, "end": 45, "type": "unsupported"}],
+    "generator": "gpt-4"
+  }
+]

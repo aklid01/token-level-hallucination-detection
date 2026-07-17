@@ -1,0 +1,14 @@
+[
+  {
+    "knowledge": "The Earth is the third planet from the Sun.",
+    "question": "Which planet is the Earth from the Sun?",
+    "right_answer": "Earth is the third planet from the Sun.",
+    "hallucinated_answer": "Earth is the fourth planet from the Sun."
+  },
+  {
+    "knowledge": "Water boils at 100 degrees Celsius under standard conditions.",
+    "question": "At what temperature does water boil?",
+    "right_answer": "Water boils at 100 degrees Celsius.",
+    "hallucinated_answer": "Water boils at 90 degrees Celsius."
+  }
+]
